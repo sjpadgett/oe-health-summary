@@ -84,6 +84,7 @@ check('a wrong setup key is refused', str_contains($r['body'], 'setup key is not
 $r = http('POST', "{$app}/setup.php", $admin, ['csrf' => $csrf($r['body']), 'key' => strtolower($key), 'password' => 'short', 'confirm' => 'short']);
 check('a short password is refused', str_contains($r['body'], 'at least 12'));
 $r = http('POST', "{$app}/setup.php", $admin, ['csrf' => $csrf($r['body']), 'key' => $key, 'password' => 'correct horse battery', 'confirm' => 'correct horse battery']);
+clearstatcache(true, "{$work}/var/setup-key.txt");
 check('claiming sets the password, saves the detected app address, deletes the key', str_contains($r['body'], 'Password set') && !is_file("{$work}/var/setup-key.txt")
     && ($config()['app_url'] ?? '') === $app && str_starts_with((string)($config()['admin_hash'] ?? ''), '$'), $text($r['body']));
 $r = http('POST', "{$app}/setup.php", $admin, ['csrf' => 'wrong', 'action' => 'add', 'server' => $iss]);
